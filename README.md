@@ -1,7 +1,12 @@
 # Bristol — landing
 
+**Online: https://perilli-pana.github.io/bristol-landing/**
+
 Landing de una sola página con la lata girando al scrollear.
 Todo vive en `index.html` (HTML + CSS + JS en un solo archivo) más la carpeta `assets/`.
+
+Para publicar cambios: `git add -A && git commit -m "..." && git push` — GitHub Pages
+lo actualiza solo en un par de minutos.
 
 ## Verla
 
