@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bristol — Cervecería Independiente</title>
+<meta name="description" content="Bristol. Cervecería independiente de Mar del Plata. Lager, Pale Ale e IPA.">
+<meta name="theme-color" content="#D9DAD4">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+
+<meta property="og:title" content="Bristol — Cervecería Independiente">
+<meta property="og:description" content="Cerveza independiente de Mar del Plata.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --beige:#D9DAD4;
+    --beige-soft:#DCCFC4;
+    --navy:#052E42;
+    --navy-deep:#04202F;
+    --blue:#0270A3;
+    --blue-light:#A4CEDE;
+    --orange:#E2815E;
+    --green:#45B17F;
+    --sun:#E5A32B;
+    --hero-vh:400;           /* largo del scroll del hero, en vh */
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:auto}
+  body{
+    background:var(--beige);
+    color:var(--navy);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .serif{font-family:'Fraunces',Georgia,serif;}
+
+  /* ---------- loader ---------- */
+  #loader{
+    position:fixed; inset:0; z-index:100;
+    background:var(--beige);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:26px;
+    transition:opacity .7s ease, visibility .7s;
+  }
+  #loader.done{opacity:0; visibility:hidden;}
+  #loader .mark{width:min(200px,42vw); color:var(--navy); opacity:.9}
+  #loader .bar{width:min(200px,42vw); height:2px; background:rgba(5,46,66,.18); overflow:hidden}
+  #loader .bar i{display:block; height:100%; width:0%; background:var(--navy); transition:width .25s ease}
+
+  /* ---------- hero ---------- */
+  #hero{ height:calc(var(--hero-vh) * 1vh); position:relative; }
+  #sticky{
+    position:sticky; top:0; height:100svh; overflow:hidden;
+    background:var(--beige);
+  }
+  #seq{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+  .stage{ position:absolute; inset:0; pointer-events:none; }
+
+  /* side cans, positioned in JS */
+  .sidecan{
+    position:absolute; will-change:transform,opacity,filter;
+    transform-origin:50% 100%;
+  }
+  .sidecan img{
+    width:100%; height:100%; display:block;
+    filter:drop-shadow(0 14px 18px rgba(5,46,66,.20));
+  }
+
+  /* hero overlay type */
+  #brand{
+    position:absolute; left:50%; top:11%;
+    transform:translateX(-50%);
+    width:min(520px,72vw);
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+    color:var(--navy);
+  }
+  #brand .wm{width:100%}
+  #brand .tg{width:82%; opacity:.85}
+
+  #hint{
+    position:absolute; left:50%; bottom:34px; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--navy);
+    opacity:.75;
+  }
+  #hint .line{width:1px; height:34px; background:currentColor; opacity:.5;
+    animation:drop 1.9s ease-in-out infinite; transform-origin:top;}
+  @keyframes drop{0%{transform:scaleY(0);opacity:0}45%{transform:scaleY(1);opacity:.6}100%{transform:scaleY(1);opacity:0}}
+
+  /* ---------- sections ---------- */
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  .intro{ padding:min(18vh,150px) 0 min(12vh,110px); }
+  .intro h2{
+    font-size:clamp(28px,4.4vw,56px); line-height:1.15; font-weight:500;
+    max-width:16ch; letter-spacing:-.01em;
+  }
+  .intro p{
+    margin-top:28px; max-width:44ch; font-size:clamp(15px,1.25vw,18px);
+    line-height:1.65; color:rgba(5,46,66,.72);
+  }
+
+  /* beers */
+  .beers{padding:0 0 min(16vh,140px);}
+  .beers .head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    gap:20px; padding-bottom:44px;
+    border-bottom:1px solid rgba(5,46,66,.16);
+  }
+  .beers .head h3{font-size:11px; letter-spacing:.28em; text-transform:uppercase; font-weight:600;}
+  .beers .head em{font-style:normal; font-size:11px; letter-spacing:.28em; text-transform:uppercase; opacity:.5}
+
+  .grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+    margin-top:10px;
+  }
+  .beer{
+    position:relative; padding:56px 26px 34px; text-align:center;
+    display:flex; flex-direction:column; align-items:center;
+    opacity:0; transform:translateY(34px);
+    transition:opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1);
+  }
+  .beer.in{opacity:1; transform:none;}
+  .beer:nth-child(2){transition-delay:.09s}
+  .beer:nth-child(3){transition-delay:.18s}
+
+  .beer .shot{
+    height:clamp(240px,32vw,400px);
+    display:flex; align-items:flex-end; justify-content:center;
+    margin-bottom:34px;
+  }
+  .beer .shot img{
+    height:100%; width:auto; display:block;
+    transition:transform .9s cubic-bezier(.16,1,.3,1);
+    filter:drop-shadow(0 26px 34px rgba(5,46,66,.16));
+  }
+  .beer:hover .shot img{transform:translateY(-14px) scale(1.03);}
+
+  .beer .rule{width:34px; height:3px; border-radius:2px; margin-bottom:18px;}
+  .beer h4{font-size:clamp(22px,2.2vw,30px); font-weight:500; letter-spacing:-.01em;}
+  .beer .style{
+    margin-top:6px; font-size:11px; letter-spacing:.26em; text-transform:uppercase;
+    color:rgba(5,46,66,.55);
+  }
+  .beer .note{
+    margin-top:16px; font-size:14px; line-height:1.6; max-width:24ch;
+    color:rgba(5,46,66,.68);
+  }
+
+  /* statement */
+  .statement{
+    background:var(--navy); color:var(--beige);
+    padding:min(20vh,170px) 0;
+  }
+  .statement blockquote{
+    font-size:clamp(24px,3.4vw,44px); line-height:1.32; font-weight:500;
+    max-width:19ch; letter-spacing:-.01em;
+  }
+  .statement .sig{
+    margin-top:40px; display:flex; align-items:center; gap:16px;
+    font-size:11px; letter-spacing:.28em; text-transform:uppercase;
+    color:rgba(217,218,212,.6);
+  }
+  .statement .sig .dash{width:40px; height:1px; background:currentColor;}
+
+  /* stripe */
+  .stripe{display:flex; height:16px;}
+  .stripe i{flex:1}
+
+  /* footer */
+  footer{
+    background:var(--navy-deep); color:var(--beige);
+    padding:min(12vh,100px) 0 44px; text-align:center;
+  }
+  footer .wm{width:min(240px,54vw); color:var(--beige); margin:0 auto;}
+  footer .tg{width:min(196px,44vw); color:var(--beige); opacity:.6; margin:14px auto 0;}
+  .social{
+    display:flex; justify-content:center; gap:14px; margin:52px 0 56px;
+  }
+  .social a{
+    width:52px; height:52px; border-radius:50%;
+    display:grid; place-items:center;
+    border:1px solid rgba(217,218,212,.28); color:var(--beige);
+    transition:background .35s ease, color .35s ease, transform .35s ease, border-color .35s ease;
+  }
+  .social a:hover{background:var(--beige); color:var(--navy-deep); transform:translateY(-3px); border-color:var(--beige);}
+  .social svg{width:21px; height:21px; fill:currentColor;}
+
+  .legal{
+    font-size:10px; letter-spacing:.16em; text-transform:uppercase; line-height:2;
+    color:rgba(217,218,212,.45); max-width:52ch; margin:0 auto;
+  }
+  .copy{margin-top:26px; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:rgba(217,218,212,.3);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr; gap:0;}
+    .beer{padding:44px 20px 30px;}
+    .beer:nth-child(n){transition-delay:0s}
+    .beer .shot{height:min(46vh,340px);}
+    #brand{top:8%; width:min(420px,66vw);}
+    .intro h2{max-width:none;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .beer{opacity:1; transform:none;}
+    #hint .line{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<div id="loader">
+  <div class="mark" data-logo></div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+  <div id="sticky">
+    <canvas id="seq"></canvas>
+
+    <div class="stage" id="stage">
+      <div class="sidecan" id="canPale"><img src="assets/cans/pale.webp" alt="Bristol Pale Ale"></div>
+      <div class="sidecan" id="canIpa"><img src="assets/cans/ipa.webp" alt="Bristol IPA"></div>
+
+      <div id="brand">
+        <div class="wm" data-logo></div>
+      </div>
+
+      <div id="hint">
+        <span class="line"></span>
+        <span>Scrolleá</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTRO ============ -->
+<section class="wrap intro">
+  <h2 class="serif">Cerveza hecha frente al mar, sin pedirle permiso a nadie.</h2>
+  <p>Somos una cervecería independiente de Mar del Plata. Tres estilos, una obsesión: que cada lata tenga el mismo carácter que la ciudad donde nace.</p>
+</section>
+
+<!-- ============ BEERS ============ -->
+<section class="wrap beers">
+  <div class="head">
+    <h3>Nuestras cervezas</h3>
+    <em>Tres estilos</em>
+  </div>
+
+  <div class="grid" id="grid">
+    <article class="beer">
+      <div class="shot"><img src="assets/cans/pale.webp" alt="Lata de Bristol Pale Ale"></div>
+      <span class="rule" style="background:var(--orange)"></span>
+      <h4 class="serif">Pale Ale</h4>
+      <span class="style">ALC 4.5% · 473 ml</span>
+      <p class="note">Dorada y aromática. Amarga justo lo necesario para pedir la segunda.</p>
+    </article>
+
+    <article class="beer">
+      <div class="shot"><img src="assets/cans/lager.webp" alt="Lata de Bristol Lager"></div>
+      <span class="rule" style="background:var(--blue)"></span>
+      <h4 class="serif">Lager</h4>
+      <span class="style">ALC 4.5% · 473 ml</span>
+      <p class="note">Rubia, liviana y fácil. La que siempre está en la heladera.</p>
+    </article>
+
+    <article class="beer">
+      <div class="shot"><img src="assets/cans/ipa.webp" alt="Lata de Bristol IPA"></div>
+      <span class="rule" style="background:var(--green)"></span>
+      <h4 class="serif">IPA</h4>
+      <span class="style">ALC 5.5% · 473 ml</span>
+      <p class="note">Lupulada y con cuerpo. Para el que ya sabe lo que busca.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ STATEMENT ============ -->
+<div class="stripe">
+  <i style="background:var(--navy)"></i>
+  <i style="background:var(--blue)"></i>
+  <i style="background:var(--blue-light)"></i>
+  <i style="background:var(--orange)"></i>
+  <i style="background:var(--green)"></i>
+  <i style="background:var(--sun)"></i>
+</div>
+
+<section class="statement">
+  <div class="wrap">
+    <blockquote class="serif">Que otras personas se apasionen por la cerveza independiente tanto como nosotros.</blockquote>
+    <div class="sig"><span class="dash"></span><span>Orgullosamente marplatense</span></div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="wm" data-logo></div>
+
+    <nav class="social">
+      <a id="lnkIg" href="#" target="_blank" rel="noopener" aria-label="Instagram" data-icon="ig"></a>
+      <a id="lnkFb" href="#" target="_blank" rel="noopener" aria-label="Facebook"  data-icon="fb"></a>
+      <a id="lnkWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"  data-icon="wa"></a>
+    </nav>
+
+    <p class="legal">Beber con moderación. Prohibida su venta a menores de 18 años. Si tomás, no manejes.</p>
+    <p class="copy">© Bristol Cervecería Independiente · Mar del Plata</p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   CONFIG — cambiá acá los links de las redes
+   ============================================================ */
+const LINKS = {
+  instagram: 'https://instagram.com/cervezabristol',
+  facebook:  'https://facebook.com/cervezabristol',
+  whatsapp:  'https://wa.me/5492235555555'   // <-- poner el número real
+};
+document.getElementById('lnkIg').href = LINKS.instagram;
+document.getElementById('lnkFb').href = LINKS.facebook;
+document.getElementById('lnkWa').href = LINKS.whatsapp;
+
+/* ============================================================
+   LOGO e ÍCONOS — SVG vectoriales oficiales de la marca.
+   Se inyectan inline para que hereden el color por CSS (currentColor).
+   ============================================================ */
+/* El SVG del logo trae clipPaths con ids fijos (clip-0, clip-1...). Si pegamos
+   el mismo archivo en varios lugares, todas las copias comparten esos ids y el
+   navegador los resuelve contra la primera, deformando las demás. Por eso a
+   cada copia le damos ids propios. */
+let copyN = 0;
+const uniquifyIds = (svg) => {
+  const n = ++copyN;
+  return svg
+    .replace(/id="([^"]+)"/g,      (_, id) => `id="${id}-${n}"`)
+    .replace(/url\(#([^)]+)\)/g,   (_, id) => `url(#${id}-${n})`)
+    .replace(/xlink:href="#([^"]+)"/g, (_, id) => `xlink:href="#${id}-${n}"`);
+};
+
+fetch('assets/logo.svg').then(r => r.text()).then(svg => {
+  document.querySelectorAll('[data-logo]').forEach(el => {
+    el.innerHTML = uniquifyIds(svg);
+    const s = el.querySelector('svg');
+    s.style.width = '100%'; s.style.height = 'auto'; s.style.display = 'block';
+  });
+});
+
+['ig','fb','wa'].forEach(name => {
+  fetch(`assets/${name}.svg`).then(r => r.text()).then(svg => {
+    const el = document.querySelector(`[data-icon="${name}"]`);
+    el.innerHTML = uniquifyIds(svg);
+    const s = el.querySelector('svg');
+    s.style.width = '21px'; s.style.height = '21px'; s.removeAttribute('fill');
+  });
+});
+
+/* ============================================================
+   HERO — secuencia de frames scrubbeada con el scroll
+   ============================================================ */
+const N = 89;                        // frames útiles (los últimos 39 del render eran un congelado)
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// El render original mide 1920x1080. Todas las posiciones se expresan
+// en esas coordenadas "master" y se mapean a pantalla.
+const MASTER = { w: 1920, h: 1080 };
+
+// Dos variantes: desktop usa el frame entero, mobile un recorte vertical.
+const portrait = innerWidth / innerHeight < 1.1;
+const VARIANT = portrait
+  ? { dir: 'm', crop: { x: 555, y: 0, w: 810,  h: 1080 }, imgW: 810,  imgH: 1080 }
+  : { dir: 'd', crop: { x: 0,   y: 0, w: 1920, h: 1080 }, imgW: 1600, imgH: 900  };
+
+// Geometría de la lata lager en el primer frame (medida sobre el render).
+const LAGER0 = { cx: 958.5, bottom: 900, h: 438 };
+const GAP_X  = 230;                  // separación de las latas laterales
+
+const canvas = document.getElementById('seq');
+const ctx = canvas.getContext('2d');
+const BEIGE = '#D9DAD4';   // fondo oficial de marca, igual al de los frames
+const images = [];
+let loaded = 0;
+
+const bar = document.getElementById('bar');
+const loader = document.getElementById('loader');
+
+for (let i = 0; i < N; i++) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = `assets/seq/${VARIANT.dir}/${String(i).padStart(3, '0')}.webp`;
+  img.onload = img.onerror = () => {
+    loaded++;
+    bar.style.width = (loaded / N * 100) + '%';
+    if (loaded === N) start();
+  };
+  images[i] = img;
+}
+
+/* --- mapeo: coordenadas del render -> pixeles de pantalla ---
+   El fondo del render es un beige plano, así que podemos dibujarlo más chico
+   que la pantalla y rellenar los bordes con el mismo color: no se ve el corte.
+   Eso permite arrancar con las latas MUY chiquitas y que el frame crezca
+   hasta ocupar toda la pantalla mientras scrolleás.                        */
+const START_SCALE = portrait ? 0.50 : 0.66;   // tamaño inicial, respecto del "pantalla completa"
+const ZOOM_END    = 0.32;                     // a qué altura del scroll llega a pantalla completa
+
+let view = { w: 0, h: 0, coverS: 1 };
+let cover = { s: 1, dx: 0, dy: 0 };
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = innerWidth, h = canvas.clientHeight || innerHeight;
+  canvas.width  = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  view = { w, h, coverS: Math.max(w / VARIANT.imgW, h / VARIANT.imgH) };
+  draw(true);
+}
+
+function setCover(p) {
+  const t = Math.min(1, p / ZOOM_END);
+  const eased = 1 - Math.pow(1 - t, 3);
+  const zoom = START_SCALE + (1 - START_SCALE) * eased;
+  const s = view.coverS * zoom;
+  cover.s = s;
+  cover.dx = (view.w - VARIANT.imgW * s) / 2;
+  cover.dy = (view.h - VARIANT.imgH * s) / 2;
+}
+
+// master (1920x1080) -> pantalla
+function mx(x) {
+  const inImg = (x - VARIANT.crop.x) * (VARIANT.imgW / VARIANT.crop.w);
+  return cover.dx + inImg * cover.s;
+}
+function my(y) {
+  const inImg = (y - VARIANT.crop.y) * (VARIANT.imgH / VARIANT.crop.h);
+  return cover.dy + inImg * cover.s;
+}
+// una longitud vertical en master -> pixeles
+function mh(len) { return len * (VARIANT.imgH / VARIANT.crop.h) * cover.s; }
+
+/* --- scroll --- */
+const hero = document.getElementById('hero');
+let target = 0, current = 0, lastP = -1;
+
+function progress() {
+  const len = hero.offsetHeight - innerHeight;
+  return len <= 0 ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / len));
+}
+
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const pale = document.getElementById('canPale');
+const ipa  = document.getElementById('canIpa');
+const brand = document.getElementById('brand');
+const hint = document.getElementById('hint');
+
+function draw(force) {
+  const p = current;
+  if (!force && p === lastP) return;   // nada cambió, no redibujamos
+  lastP = p;
+
+  setCover(p);
+
+  const i = Math.min(N - 1, Math.round(p * (N - 1)));
+  const img = images[i];
+  if (img && img.complete && img.naturalWidth) {
+    ctx.fillStyle = BEIGE;
+    ctx.fillRect(0, 0, view.w, view.h);
+    ctx.drawImage(img, cover.dx, cover.dy, VARIANT.imgW * cover.s, VARIANT.imgH * cover.s);
+  }
+
+  // --- latas laterales: se quedan quietas, se difuminan y se van ---
+  const fade  = clamp01(1 - p / 0.16);
+  const blur  = (1 - fade) * 16;
+  const drift = (1 - fade) * 90;                 // en unidades master
+  const grow  = 1 + (1 - fade) * 0.10;
+
+  [[pale, -1], [ipa, 1]].forEach(([el, dir]) => {
+    const img = el.firstElementChild;
+    const ratio = img.naturalWidth && img.naturalHeight
+      ? img.naturalWidth / img.naturalHeight : 0.43;
+
+    const hMaster = LAGER0.h * 0.903;            // pale/ipa son algo más bajas
+    const hPx = mh(hMaster);
+    const wPx = hPx * ratio;
+
+    const cxMaster = LAGER0.cx + dir * (GAP_X + drift);
+    const left = mx(cxMaster) - wPx / 2;
+    const top  = my(LAGER0.bottom) - hPx;
+
+    el.style.width  = wPx + 'px';
+    el.style.height = hPx + 'px';
+    el.style.transform = `translate(${left}px, ${top}px) scale(${grow})`;
+    el.style.opacity = fade;
+    el.style.filter = blur > 0.4 ? `blur(${blur}px)` : 'none';
+  });
+
+  // --- logo y hint ---
+  const brandFade = clamp01(1 - p / 0.09);
+  brand.style.opacity = brandFade;
+  brand.style.transform = `translateX(-50%) translateY(${-(1 - brandFade) * 30}px)`;
+  hint.style.opacity = clamp01(1 - p / 0.04) * 0.75;
+}
+
+function loop() {
+  target = progress();
+  // suavizado: lo que le da el deslizamiento "caro"
+  current += (target - current) * (REDUCED ? 1 : 0.12);
+  if (Math.abs(target - current) < 0.0004) current = target;
+  draw(false);
+  requestAnimationFrame(loop);
+}
+
+function start() {
+  loader.classList.add('done');
+  resize();
+  current = target = progress();
+  draw(true);
+  requestAnimationFrame(loop);
+}
+
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 250));
+
+/* ============================================================
+   Reveal de las latas en la grilla
+   ============================================================ */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.25 });
+document.querySelectorAll('.beer').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
